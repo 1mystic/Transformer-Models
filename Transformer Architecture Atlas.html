@@ -61,6 +61,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 body.nav-collapsed .app{--sw:0px;--gl:0px}
 body:not(.panel-open) .app{--pw:0px;--gr:0px}
 body.nav-collapsed:not(.panel-open) #dg{width:min(100%,1060px);margin:0 auto}
+@media (min-width:1100px){
+  /* both side panels hidden: use the full width and centre the main content column */
+  body.nav-collapsed:not(.panel-open) #head,
+  body.nav-collapsed:not(.panel-open) #dgwrap,
+  body.nav-collapsed:not(.panel-open) #mqa,
+  body.nav-collapsed:not(.panel-open) #landing{max-width:1120px;margin-left:auto;margin-right:auto;width:100%}
+}
 .pane{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--sheet)}
 .pane-h{flex:none;height:38px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-bottom:1px solid var(--rule);background:var(--sheet-2);font:600 11.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .pane-h .grow{flex:1}
@@ -87,6 +94,8 @@ body.resizing iframe{pointer-events:none}
 .status b{font-weight:600;color:var(--ink)}
 .status .grow{flex:1}
 .status .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:0}
+.status .keys{display:flex;align-items:center;gap:5px;color:var(--ink-soft)}
+.status .keys .kbd{background:var(--sheet)}
 
 /* ---------- model list ---------- */
 .ctl{padding:12px 12px 8px;display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--rule)}
@@ -299,6 +308,7 @@ details.wd summary:hover{color:var(--ink)}
   .two{grid-template-columns:1fr}
   .mqa{padding:0 18px 50px}
   .status .opt{display:none}
+  .status .keys{display:none}
 }
 @media (max-width:700px){
   .dg-cols{flex-direction:column;align-items:center;gap:44px}
@@ -343,7 +353,7 @@ details.wd summary:hover{color:var(--ink)}
   .pr-obj b{color:#352c23;font-weight:600}
   .pr-dgwrap{display:grid;place-items:center;overflow:hidden;border:1px solid #d8cbb1;border-radius:8px;background:#f8f3e8}
   .pr-dgwrap svg{display:block}
-  .pr-block{page-break-inside:avoid;break-inside:avoid;margin:0 0 10px;border:1px solid #d8cbb1;border-left:3px solid var(--rc,#9a8a72);border-radius:8px;padding:7px 10px 8px}
+  .pr-block{page-break-inside:avoid;break-inside:avoid;margin:0 0 10px;border:1px solid #d8cbb1;border-radius:8px;padding:7px 10px 8px}
   .pr-block h3{font:600 12.5px/1.3 var(--font-ui);margin:0}
   .pr-block h3 .rc{font:600 9px/2 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--rc,#9a8a72);border-radius:4px;padding:2px 6px;vertical-align:2px;margin-right:6px}
   .pr-block h3 .ns{font-weight:400;color:#6d5f4f;font-size:11px}
@@ -358,7 +368,7 @@ details.wd summary:hover{color:var(--ink)}
   .pr-qa .pa{margin:3px 0 0;font-size:10.5px;color:#463a2d}
   .pr-foot{margin-top:14px;font-size:9.5px;color:#6d5f4f;border-top:1px solid #d8cbb1;padding-top:5px}
   .pr-dg{width:700px;margin:8px auto;border:1px solid #d8cbb1;border-radius:8px;background:#fff;overflow:visible}
-  .pr-dg svg{display:block;background:#f8f3e8}
+  .pr-dg svg{display:block;background:transparent}
   .pr-steps{list-style:none;counter-reset:s;padding:0;margin:6px 0 0}
   .pr-steps>li{counter-increment:s;position:relative;padding:0 0 14px 30px;border-left:1px solid var(--rule);margin-left:10px}
   .pr-steps>li:last-child{border-left-color:transparent}
@@ -1459,7 +1469,7 @@ const mobile=()=>window.innerWidth<=900;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function setCrumbs(m){$('#crumbs').innerHTML=`<a href="#home">Atlas</a>${m?`<span class="sep">›</span><a href="#" class="hide-s" data-fam="${m.cat}">${CATN[m.cat]}</a><span class="sep hide-s">›</span><span class="cur">${esc(m.name)}</span>`:''}`;}
 function setStatus(){const m=S.model,r=S.sel&&S.run?S.run.R[S.sel]:null;const role=r?B[r.n.t].role:null;
-  $('#status').innerHTML=`<span><b>Transformer Atlas</b></span>${m?`<span>${esc(m.name)} · ${esc(String(m.p).split(' · ')[0])}</span>`:'<span>Home</span>'}${r?`<span><i class="dot" style="background:var(--r-${role})"></i>${esc(B[r.n.t].name(r.n,m))}</span>`:''}<span class="grow"></span><span class="opt">toy: d = 4 · 2 heads · weights rounded to 0.1</span><span class="opt">${M.length} models</span>`;}
+  $('#status').innerHTML=`<span><b>Transformer Atlas</b></span>${m?`<span>${esc(m.name)} · ${esc(String(m.p).split(' · ')[0])}</span>`:'<span>Home</span>'}${r?`<span><i class="dot" style="background:var(--r-${role})"></i>${esc(B[r.n.t].name(r.n,m))}</span>`:''}<span class="grow"></span><span class="keys"><kbd class="kbd">1</kbd> panes <kbd class="kbd">2</kbd> explain <kbd class="kbd">j</kbd>/<kbd class="kbd">k</kbd> step <kbd class="kbd">Esc</kbd> close <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">P</kbd> print</span><span class="opt">${M.length} models</span>`;}
 function syncActs(){$('#navBtn').setAttribute('aria-pressed',String(mobile()?document.body.classList.contains('idx-open'):!document.body.classList.contains('nav-collapsed')));
   $('#panelBtn').setAttribute('aria-pressed',String(document.body.classList.contains('panel-open')));}
 function setNav(collapsed){document.body.classList.toggle('nav-collapsed',collapsed);store('nav',collapsed?'1':'0');syncActs();requestAnimationFrame(drawWires);}
@@ -1483,20 +1493,37 @@ function gutter(g,side){const app=$('#app');let raf=0;
 
 /* ---------- print: capture the live architecture diagram at print width ---------- */
 function captureDiagram(){
-  const dg=$('#dg'); if(!dg)return '<div class="pr-foot">No diagram to print.</div>';
-  const wrap=$('#dgwrap');
-  const sw=wrap.style.cssText, sd=dg.style.cssText;
-  wrap.style.position='fixed';wrap.style.left='-10000px';wrap.style.top='-10000px';
-  wrap.style.width='700px';wrap.style.visibility='hidden';
-  dg.style.width='700px';
+  const dg=$('#dg'),wrap=$('#dgwrap');if(!dg)return '<div class="pr-foot">No diagram to print.</div>';
+  const savedWrap=wrap.style.cssText,savedDg=dg.style.cssText;
+  const cols=dg.querySelector('.dg-cols');const savedCols=cols?cols.style.cssText:'';
+  /* Pin the desktop diagram layout so capture and print are identical at any window width. */
+  const pin=document.createElement('style');
+  pin.textContent='.dg{padding:26px 56px 30px!important;min-width:0!important}.dg-cols{flex-direction:row!important;gap:96px!important;align-items:flex-start!important}.blk{width:250px!important}.par .blk{width:200px!important}.par{gap:18px!important;padding:16px 0!important}.stack{padding:36px 22px 18px 46px!important}.par::before,.par::after{left:calc((100% - 18px)/4)!important}';
+  dg.appendChild(pin);
+  /* Lay the diagram out at its natural full width, off-screen and hidden, so nothing is clipped
+     and the wire coordinates are computed for exactly the size we will print. */
+  wrap.style.position='fixed';wrap.style.left='-10000px';wrap.style.top='0';
+  wrap.style.width='max-content';wrap.style.maxWidth='none';wrap.style.visibility='hidden';wrap.style.overflow='visible';
+  dg.style.width='max-content';
+  if(cols)cols.style.flexDirection='row';
   drawWires();
-  const rect=dg.getBoundingClientRect();
-  const svg=dg.querySelector('svg.wires');
-  if(svg){svg.setAttribute('width',Math.round(rect.width));svg.setAttribute('height',Math.round(rect.height));}
-  const html=dg.outerHTML;
-  wrap.style.cssText=sw;dg.style.cssText=sd;
+  const r=dg.getBoundingClientRect();
+  const cw=Math.max(1,Math.ceil(r.width)),ch=Math.max(1,Math.ceil(r.height));
+  /* Clone the laid-out diagram (the pin style travels with it) and freeze its size. */
+  const clone=dg.cloneNode(true);
+  clone.removeAttribute('style');clone.id='dgPrint';
+  const cwg=clone.querySelector('#wg');if(cwg)cwg.id='wgPrint';
+  const cah=clone.querySelector('#ah');if(cah)cah.id='ahPrint';
+  clone.querySelectorAll('[marker-end]').forEach(p=>p.setAttribute('marker-end','url(#ahPrint)'));
+  let html=clone.outerHTML;
+  html=html.replace(/id="dgPrint"/,'id="dgPrint" style="width:'+cw+'px;min-width:'+cw+'px"');
+  /* Restore the live diagram exactly as it was. */
+  dg.removeChild(pin);
+  wrap.style.cssText=savedWrap;dg.style.cssText=savedDg;if(cols)cols.style.cssText=savedCols;
   drawWires();
-  return `<div class="pr-dg" style="width:${Math.round(rect.width)}px">${html}</div>`;
+  const pageW=690,maxH=880;
+  const scale=Math.min(1,pageW/cw,maxH/ch),outW=Math.ceil(cw*scale),outH=Math.ceil(ch*scale);
+  return `<div class="pr-dg" style="width:${pageW}px;height:${outH}px"><div style="width:${outW}px;height:${outH}px;margin:0 auto;overflow:hidden"><div style="width:${cw}px;height:${ch}px;transform:scale(${scale});transform-origin:top left">${html}</div></div></div>`;
 }
 
 /* ---------- print: build a clean A4 study sheet of the active model (Ctrl/Cmd+P) ---------- */
