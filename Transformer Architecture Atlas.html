@@ -60,6 +60,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   display:grid;height:100%;grid-template-columns:var(--sw) var(--gl) minmax(0,1fr) var(--gr) var(--pw);grid-template-rows:minmax(0,1fr) 26px}
 body.nav-collapsed .app{--sw:0px;--gl:0px}
 body:not(.panel-open) .app{--pw:0px;--gr:0px}
+body.nav-collapsed:not(.panel-open) #dg{width:min(100%,1060px);margin:0 auto}
 .pane{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--sheet)}
 .pane-h{flex:none;height:38px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-bottom:1px solid var(--rule);background:var(--sheet-2);font:600 11.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 .pane-h .grow{flex:1}
@@ -347,7 +348,7 @@ details.wd summary:hover{color:var(--ink)}
   .pr-block h3 .rc{font:600 9px/2 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--rc,#9a8a72);border-radius:4px;padding:2px 6px;vertical-align:2px;margin-right:6px}
   .pr-block h3 .ns{font-weight:400;color:#6d5f4f;font-size:11px}
   .pr-block .pwhat{margin:4px 0 0;font-size:11px}
-  .pr-block .pmath{font:italic 11px/1.5 var(--font-math);background:#f8f3e8;border-left:2px solid #9c5530;border-radius:4px;padding:4px 8px;margin:4px 0 0;white-space:nowrap}
+  .pr-block .pmath{font:italic 11px/1.5 var(--font-math);background:#f8f3e8;border-left:2px solid #9c5530;border-radius:4px;padding:4px 8px;margin:4px 0 0;overflow-wrap:anywhere}
   .pr-block dl.spec{grid-template-columns:auto 1fr;gap:2px 10px;padding:5px 8px;background:#f1e9d8;border-radius:5px;display:grid}
   .pr-block dl.spec dt{font-size:10px;color:#6d5f4f}
   .pr-block dl.spec dd{margin:0;font:10px var(--font-mono);font-variant-numeric:tabular-nums}
@@ -356,6 +357,15 @@ details.wd summary:hover{color:var(--ink)}
   .pr-qa .pq{font-weight:600;font-size:11.5px;display:inline}
   .pr-qa .pa{margin:3px 0 0;font-size:10.5px;color:#463a2d}
   .pr-foot{margin-top:14px;font-size:9.5px;color:#6d5f4f;border-top:1px solid #d8cbb1;padding-top:5px}
+  .pr-dg{width:700px;margin:8px auto;border:1px solid #d8cbb1;border-radius:8px;background:#fff;overflow:visible}
+  .pr-dg svg{display:block;background:#f8f3e8}
+  .pr-steps{list-style:none;counter-reset:s;padding:0;margin:6px 0 0}
+  .pr-steps>li{counter-increment:s;position:relative;padding:0 0 14px 30px;border-left:1px solid var(--rule);margin-left:10px}
+  .pr-steps>li:last-child{border-left-color:transparent}
+  .pr-steps>li::before{content:counter(s);position:absolute;left:-10px;top:0;width:20px;height:20px;display:grid;place-items:center;font:700 11px var(--font-ui);background:var(--sheet);border:1px solid var(--accent);color:var(--accent);border-radius:5px}
+  .pr-steps h4{font:600 11px/1.4 var(--font-ui);margin:1px 0 5px}
+  .pr-io{margin:6px 0 0;border:1px solid #d8cbb1;border-radius:5px;background:#f8f3e8;overflow:visible}
+  .pr-io .pr-io-lab{font:600 10px var(--font-mono);color:#6d5f4f;padding:4px 8px;border-bottom:1px solid var(--rule)}
   .pr-col{margin:8px 0 2px}
   .pr-col-t{font:600 11px/1.4 var(--font-mono);color:#6d5f4f;margin-bottom:3px}
   .pr-arr{text-align:center;color:#9a8a72;font-size:10px;margin:2px 0}
@@ -1419,8 +1429,10 @@ function openBlock(id){const r=S.run.R[id];if(!r)return;S.sel=id;const n=r.n,m=S
   if(el)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function closePanel(){document.body.classList.remove('panel-open');$$('.sel').forEach(e=>e.classList.remove('sel'));S.sel=null;syncActs();setStatus();requestAnimationFrame(drawWires);}
 
-function selectFromHash(){const id=location.hash.slice(1);const m=M.find(x=>x.id===id);if(!m){showLanding();return;}renderModel(m);
-  if(window.innerWidth>1100){const first=S.run.order.find(k=>S.run.R[k].n.t==='attn');if(first)openBlock(first);}else closePanel();
+function selectFromHash(){const id=location.hash.slice(1);const m=M.find(x=>x.id===id);if(!m){showLanding();return;}
+  /* close the old model's explainer when switching models */
+  document.body.classList.remove('panel-open');$$('.blk.sel,.add.sel').forEach(e=>e.classList.remove('sel'));S.sel=null;
+  renderModel(m);
   const cur=$(`.mi[data-id="${m.id}"]`);if(cur)cur.scrollIntoView({block:'nearest'});}
 
 /* ---------- landing ---------- */
@@ -1469,6 +1481,24 @@ function gutter(g,side){const app=$('#app');let raf=0;
   g.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const el=side==='L'?$('#index'):$('#panel');const cur=el.offsetWidth,d=(e.key==='ArrowRight'?16:-16)*(side==='L'?1:-1);
     app.style.setProperty(side==='L'?'--sw-user':'--pw-user',clamp(cur+d,side==='L'?200:320,side==='L'?520:900)+'px');requestAnimationFrame(drawWires);});}
 
+/* ---------- print: capture the live architecture diagram at print width ---------- */
+function captureDiagram(){
+  const dg=$('#dg'); if(!dg)return '<div class="pr-foot">No diagram to print.</div>';
+  const wrap=$('#dgwrap');
+  const sw=wrap.style.cssText, sd=dg.style.cssText;
+  wrap.style.position='fixed';wrap.style.left='-10000px';wrap.style.top='-10000px';
+  wrap.style.width='700px';wrap.style.visibility='hidden';
+  dg.style.width='700px';
+  drawWires();
+  const rect=dg.getBoundingClientRect();
+  const svg=dg.querySelector('svg.wires');
+  if(svg){svg.setAttribute('width',Math.round(rect.width));svg.setAttribute('height',Math.round(rect.height));}
+  const html=dg.outerHTML;
+  wrap.style.cssText=sw;dg.style.cssText=sd;
+  drawWires();
+  return `<div class="pr-dg" style="width:${Math.round(rect.width)}px">${html}</div>`;
+}
+
 /* ---------- print: build a clean A4 study sheet of the active model (Ctrl/Cmd+P) ---------- */
 function buildPrint(){
   const m=S.model;if(!m||!S.run){$('#printRoot').innerHTML='<div class="pr-foot">Open a model first, then print (Ctrl/Cmd+P).</div>';return;}
@@ -1496,12 +1526,17 @@ function buildPrint(){
     return`<div class="pr-col">${head}${perCol[c].map((z,i)=>`
       ${i?'<div class="pr-arr">↓</div>':''}<div class="pr-block" style="--rc:var(--r-${z.role})"><h3><span class="rc">${ROLEN[z.role]}</span>${esc(z.nm)}${z.sub?`<span class="ns"> · ${esc(z.sub)}</span>`:''}${z.n>1?`<span class="ns"> — ×${z.n}${meta?' in this column':''}, same design repeated</span>`:''}</h3>
       ${z.sp.length?`<dl class="spec">${z.sp.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(nf(v))}</dd>`).join('')}</dl>`:''}
-      <div class="pwhat">${B[z.t].what(z.ref.n,m)}</div></div>`).join('')}</div>`;}).join('');
+      <div class="pwhat">${B[z.t].what(z.ref.n,m)}</div>
+      <div class="pmath">${B[z.t].math(z.ref.n,m)}</div>
+      ${z.ref.steps&&z.ref.steps.length?`<ol class="pr-steps">${z.ref.steps.map(s=>`<li><h4>${esc(s.h)}</h4>${s.b}</li>`).join('')}</ol>`:''}
+      ${z.ref.in&&z.ref.in.length?`<div class="pr-io"><div class="pr-io-lab">Input ← ${z.ref.from?S.run.R[z.ref.from]&&B[S.run.R[z.ref.from].n.t].name(S.run.R[z.ref.from].n,m):'previous step'}</div>${mat(z.ref.in,{r:z.ref.inTok,cap:'X'})}</div>`:''}
+      ${z.ref.out&&z.ref.out[0]&&z.ref.out[0].length===4?`<div class="pr-io"><div class="pr-io-lab">Output → next stage</div>${mat(z.ref.out,{r:z.ref.outTok})}</div>`:''}
+      </div>`).join('')}</div>`;}).join('');
   const qaHtml=QAs.map(([q,a],i)=>`<div class="pr-qa"><span class="qn">Q${i+1}</span> <span class="pq">${q}</span><div class="pa"><b>A:</b> ${a}</div></div>`).join('');
   $('#printRoot').innerHTML=`<div class="pr-title">${esc(m.name)}</div><div class="pr-org">${esc(m.org)} · ${m.year} · ${CATN[m.cat]}${m.tags.length?' · '+m.tags.map(esc).join(', '):''}</div>
    <div class="pr-stats">${st.map(([k,v])=>`<div>${k}: <b>${esc(nf(v))}</b></div>`).join('')}</div>
    <h2 class="pr-sec">What’s distinctive</h2><ul class="pr-ideas">${m.ideas.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><p class="pr-obj"><b>Trained with:</b> ${esc(m.obj)}</p>
-   <h2 class="pr-sec">Data flow</h2>${flow}
+   <h2 class="pr-sec">Data flow</h2>${captureDiagram()}${flow}
    <h2 class="pr-sec">Interview questions</h2>${qaHtml}
    <div class="pr-foot">Transformer Architecture Atlas study sheet, generated ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}. Specs come from each model’s paper or model card.</div>`;
 }
@@ -1529,7 +1564,7 @@ if(store('nav')==='1'&&!mobile())document.body.classList.add('nav-collapsed');
 $('#cnt').textContent=M.length;
 window.addEventListener('hashchange',selectFromHash);
 window.addEventListener('resize',syncActs);
-document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='Escape'){if(document.body.classList.contains('idx-open')){document.body.classList.remove('idx-open');syncActs();}else closePanel();return;}if(!S.sel)return;const r=S.run.R[S.sel];if((e.key==='j'||e.key==='ArrowDown')&&r.next){e.preventDefault();openBlock(r.next);}if((e.key==='k'||e.key==='ArrowUp')&&r.prev){e.preventDefault();openBlock(r.prev);}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='Escape'){if(document.body.classList.contains('idx-open')){document.body.classList.remove('idx-open');syncActs();}else closePanel();return;}if(e.key==='1'){e.preventDefault();if(mobile()){document.body.classList.toggle('idx-open');syncActs();}else setNav(!document.body.classList.contains('nav-collapsed'));return;}if(e.key==='2'){e.preventDefault();if(document.body.classList.contains('panel-open'))closePanel();else{if(S.model){const id=S.sel||S.run.order.find(k=>S.run.R[k].n.t==='attn')||S.run.order[0];openBlock(id);}else openPanelEmpty();}return;}if(!S.sel)return;const r=S.run.R[S.sel];if((e.key==='j'||e.key==='ArrowDown')&&r.next){e.preventDefault();openBlock(r.next);}if((e.key==='k'||e.key==='ArrowUp')&&r.prev){e.preventDefault();openBlock(r.prev);}});
 new ResizeObserver(()=>drawWires()).observe($('#mainBody'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWires);
 selectFromHash();
