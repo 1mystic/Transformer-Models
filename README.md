@@ -20,7 +20,7 @@ No build step, no dependencies, no server. Just open the HTML file.
 ## Quick start
 
 ```bash
-open "Transformer Architecture Atlas.html"
+open "index.html"
 ```
 
 Or double-click the file. It runs entirely in the browser.
@@ -97,7 +97,8 @@ Specs come from each model's paper or model card. Closed models (GPT-4/5, Claude
 
 ```
 README.md
-Transformer Architecture Atlas.html   # the whole app: markup, styles, data and logic
+index.html   # the whole app: markup, styles, data and logic
+favicon.svg  # site icon
 ```
 
 ## License
